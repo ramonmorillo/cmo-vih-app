@@ -1,5 +1,7 @@
-import { APP_VERSION, EXAMPLE_CASE, FIELD_DEFINITIONS } from './modules/config.js';
-import { extractFromNarrative } from './modules/ai-module.js';
+import { APP_VERSION, EXAMPLE_CASE, FIELD_DEFINITIONS, SECTION_LABEL_KEYS } from './modules/config.js';
+import { mountExtractorPanel } from './cmo-ds/cmo-extractor-panel.js';
+import { adapter as extractorAdapter, withCase } from './extractor/adapter.js';
+import { createEmptyField } from './modules/case-model.js';
 import { evaluateCase } from './modules/cmo-engine.js';
 import { reviewSummary, sanitizeImportedRecord, scoringView } from './modules/review-gate.js';
 import { createReport, reportToText, reportToHtml } from './cmo-ds/cmo-report.js';
@@ -112,49 +114,9 @@ function chooseMode(mode) {
   goToStage(mode === 'manual' ? 'review' : 'narrative');
 }
 
-function handleNarrativeChange(event) {
-  // Sin volver a dibujar: el re-render sustituía el botón «Analizar» y el primer clic se perdía.
-  state = updateNarrative(state, event.target.value, 'text');
-  state = saveState(state);
-}
-
 function handlePatientLabelChange(event) {
   state = updatePatientLabel(state, event.target.value.trim());
   persistAndRender();
-}
-
-function handleNarrativeInputForDraft(event) {
-  state = updateNarrative(state, event.target.value, 'text');
-  state = saveState(state);
-}
-
-function handleAnalyzeText() {
-  const narrative = document.getElementById('narrativeInput').value.trim();
-  state = updateNarrative(state, narrative, 'text');
-  const extraction = extractFromNarrative(narrative, state.patientCase.fields, t);
-
-  // Never silently overwrite a value the clinician already confirmed or typed manually.
-  let skippedCount = 0;
-  Object.entries(extraction.updates).forEach(([fieldId, payload]) => {
-    const existingField = state.patientCase.fields[fieldId];
-    const hasConfirmedData = existingField?.clinicianConfirmed || (existingField?.source === 'manual' && existingField?.value);
-    if (hasConfirmedData) {
-      skippedCount += 1;
-      return;
-    }
-    state = updateField(state, fieldId, payload);
-  });
-
-  const summaryLines = [extraction.explanation];
-  if (skippedCount) {
-    summaryLines.push(t('ai.summarySkipped', { count: skippedCount }));
-  }
-  const summary = summaryLines.join('\n');
-  state.patientCase.notes = summary;
-
-  state = setWizardStage(state, 'review');
-  persistAndRender();
-  toast(`${t('ai.analysisComplete')} ${summary.split('\n')[0]}`);
 }
 
 function handleGateAction(event) {
@@ -171,8 +133,32 @@ function handleGateAction(event) {
 }
 
 function handleLoadExample() {
-  state = updateNarrative(state, EXAMPLE_CASE.narrative, 'text');
-  persistAndRender();
+  // El ejemplo (ficticio) se coloca en el cuadro del panel; el texto no se guarda en el estado.
+  const box = document.querySelector('#extractorPanel .cmo-xp__text');
+  if (box) { box.value = EXAMPLE_CASE.narrative; box.focus(); }
+}
+
+let extractorPanel = null;
+function mountAssistant() {
+  const host = document.getElementById('extractorPanel');
+  if (!host) { extractorPanel = null; return; }
+  const labelled = { ...extractorAdapter, variables: extractorAdapter.variables.map((v) => ({ ...v, label: t(`fields.${v.id}`) })) };
+  const def = (id) => FIELD_DEFINITIONS.find((f) => f.id === id);
+  const confirmedValue = (id) => { const f = state.patientCase.fields[id]; return f && f.value && (f.clinicianConfirmed || f.source === 'manual') ? f.value : ''; };
+  const write = (id, payload) => { state = updateField(state, id, payload); recomputeAnalysis(); state = saveState(state); };
+  extractorPanel = mountExtractorPanel(host, {
+    adapter: labelled, uncertaintyAdapter: () => withCase(evaluateCase),
+    referenceDate: () => new Date().toISOString().slice(0, 10),
+    dimensionLabels: Object.fromEntries(Object.entries(SECTION_LABEL_KEYS).map(([k, key]) => [k, t(key)])),
+    optionsOf: (id) => { const d = def(id); return d ? { type: 'choice', options: d.optionKeys.map((k) => ({ value: k, label: t(d.optionLabelKeys[k]) })) } : null; },
+    get: confirmedValue,
+    // Sin render(): volver a dibujar la etapa destruiría el panel y sus decisiones.
+    set: (id, value) => { const d = def(id); if (!d || !d.optionKeys.includes(value)) return { ok: false, message: 'Valor no válido para esta variable.' }; write(id, { value, status: 'confirmed', source: 'ai', clinicianConfirmed: true }); return { ok: true }; },
+    clear: (id) => write(id, { ...createEmptyField(), updatedAt: null }),
+    snapshot: (id) => ({ ...state.patientCase.fields[id] }),
+    restore: (id, snap) => write(id, snap && snap.value ? snap : { ...createEmptyField() }),
+    confirmed: () => Object.fromEntries(FIELD_DEFINITIONS.map((d) => [d.id, confirmedValue(d.id)]).filter(([, v]) => v)),
+  });
 }
 
 function handleImport() {
@@ -424,10 +410,9 @@ function handleSavedCasesFilterChange() {
 
 function bindEvents() {
   document.querySelectorAll('.manual-select').forEach((element) => element.addEventListener('change', handleManualChange));
-  document.getElementById('narrativeInput')?.addEventListener('change', handleNarrativeChange);
-  document.getElementById('narrativeInput')?.addEventListener('input', handleNarrativeInputForDraft);
   document.getElementById('patientLabel')?.addEventListener('change', handlePatientLabelChange);
-  document.getElementById('analyzeTextBtn')?.addEventListener('click', handleAnalyzeText);
+  mountAssistant();
+  document.getElementById('continueToReviewBtn')?.addEventListener('click', () => goToStage('review'));
   document.getElementById('loadExampleBtn')?.addEventListener('click', handleLoadExample);
   document.getElementById('importBtn')?.addEventListener('click', handleImport);
   document.getElementById('importType')?.addEventListener('change', handleImportTypeChange);
@@ -481,7 +466,6 @@ function bindEvents() {
   document.querySelectorAll('[data-gate-action]').forEach((element) => element.addEventListener('click', handleGateAction));
   document.getElementById('manualRouteBtn')?.addEventListener('click', () => chooseMode('manual'));
   document.getElementById('assistedRouteBtn')?.addEventListener('click', () => chooseMode('ai'));
-  document.getElementById('skipToReviewBtn')?.addEventListener('click', () => goToStage('review'));
   document.getElementById('continueToStratifyBtn')?.addEventListener('click', () => goToStage('stratify'));
   document.getElementById('continueToSavedCasesBtn')?.addEventListener('click', () => goToStage('savedCases'));
   document.getElementById('continueToReportBtn')?.addEventListener('click', () => goToStage('report'));

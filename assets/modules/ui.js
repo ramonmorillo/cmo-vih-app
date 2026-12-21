@@ -319,13 +319,12 @@ function renderNarrativeStage(state) {
       <details class="section-card" open>
         <summary>${t('inputs.textSection')}</summary>
         <div class="section-body">
-          <textarea id="narrativeInput" placeholder="${t('inputs.textPlaceholder')}">${escapeHtml(state.patientCase.narrative || '')}</textarea>
+          <div id="extractorPanel"></div>
           <div class="button-row">
-            <button id="analyzeTextBtn">${t('buttons.analyzeText')}</button>
+            <button id="continueToReviewBtn">${t('wizard.skipToReview')}</button>
             <button id="loadExampleBtn" class="button-secondary">${t('buttons.loadExample')}</button>
           </div>
           <p class="supporting-text">${t('ai.instructions')}</p>
-          <button type="button" id="skipToReviewBtn" class="button-ghost">${t('wizard.skipToReview')}</button>
         </div>
       </details>
     </div>

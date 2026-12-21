@@ -59,3 +59,9 @@ npm test
 npm run eval:extractor      # añadir -v para ver los errores por caso
 node scripts/make-snapshot.mjs   # solo si cambia el banco de referencia
 ```
+
+## Interfaz: panel «Extracción asistida de información clínica»
+Integrado con el componente común del DS (`src/cmo-ds/cmo-extractor-panel.js` + `.css`, clases `.cmo-xp*`, sin `!important`) sobre el adaptador de esta herramienta. Sustituye el cuadro de texto y el botón «Analizar» de la etapa de texto por el panel; las decisiones se escriben con `updateField` (origen `ai`, `clinicianConfirmed:true` solo tras confirmar/corregir), por lo que el motor y la puerta de revisión existentes no cambian. El texto pegado ya no se guarda en el estado del caso (antes `patientCase.narrative` se persistía en el borrador local); `ai-module.js` se conserva para sus pruebas de regresión pero la interfaz ya no lo invoca. Los cambios de estado dentro del panel no vuelven a dibujar la etapa (para no destruirlo).
+- Confirmar / corregir / rechazar / deshacer / limpiar; icono + texto de estado (✔ ⚠ ✖ ○, sin porcentajes); evidencia con la expresión localizada; «Pregunta sugerida» por variable no firme; entrevista farmacéutica sugerida (reglas locales); análisis de incertidumbre con el algoritmo ORIGINAL (si no es fiable, lo dice).
+- Nunca sobrescribe un dato manual sin confirmación explícita; la confirmación en bloque solo incorpora propuestas explícitas ya revisadas; manuales y derivadas nunca son confirmables en bloque.
+- El texto pegado se borra al analizar y no se guarda; el contenido dinámico se escapa. **[PENDIENTE]** evaluación de usabilidad con farmacéuticos.
