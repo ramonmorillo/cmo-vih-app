@@ -63,24 +63,28 @@ test('análisis asistido: nada puntúa hasta confirmar; un solo clic en «Analiz
   const {page, errors, dialogs} = await open();
   await spanish(page);
   await page.click('#assistedRouteBtn');
-  await page.fill('#narrativeInput', NARRATIVE);
-  await page.click('#analyzeTextBtn'); // un solo clic: antes el primer clic se perdía por el re-render del campo de texto
-  await page.waitForSelector('[data-gate-action="confirm"]');
-  assert.match(await text(page, '.notice--warn'), /sin confirmar/);
-  assert.ok(await page.locator('[data-gate-action="confirm"]').count() >= 3);
+  await page.fill('.cmo-xp__text', NARRATIVE);
+  await page.click('[data-xp="analyze"]');
+  await page.waitForSelector('[data-xp-row]');
+  assert.equal(await page.inputValue('.cmo-xp__text'), '', 'el texto clínico se borra tras el análisis');
   assert.deepEqual(dialogs, [], 'sin diálogos bloqueantes');
-  await axe(page, 'revisión');
-  // Nada puntúa: embarazo propuesto no activa la prioridad automática
+  await axe(page, 'extracción asistida');
+  // Nada puntúa mientras no se confirme: el embarazo propuesto no activa la prioridad automática
+  await page.click('#continueToReviewBtn');
   await page.click('#continueToStratifyBtn');
   assert.match(await text(page, '.dashboard-section'), /Resultado provisional/);
-  assert.match(await text(page, '.dashboard-section'), /Prioridad 3|Priority 3|Prioridad 3/i);
+  assert.match(await text(page, '.dashboard-section'), /Prioridad 3|Priority 3/i);
   assert.equal(await page.locator('.dashboard-grid .metric-card').nth(1).locator('strong').textContent(), '0');
   await axe(page, 'estratificación provisional');
-  // Confirmar el embarazo → prioridad automática 1; descartar la depresión
-  await step(page, 'review');
-  await page.locator('.field-card', {hasText: 'Embarazo'}).locator('[data-gate-action="confirm"]').click();
-  await page.locator('.field-card', {hasText: 'Depresión'}).locator('[data-gate-action="discard"]').click();
-  assert.equal(await page.locator('.field-card', {hasText: 'Depresión'}).locator('[data-gate-action]').count(), 0, 'lo descartado vuelve a estar sin valorar');
+  // Confirmar el embarazo en el panel → prioridad automática 1; rechazar la depresión
+  await step(page, 'narrative');
+  await page.fill('.cmo-xp__text', NARRATIVE);
+  await page.click('[data-xp="analyze"]');
+  await page.waitForSelector('[data-xp-row="pregnancy"]');
+  await page.locator('[data-xp-row="pregnancy"] [data-xp-accept]').click();
+  await page.locator('[data-xp-row="depression"] [data-xp-reject]').click();
+  await page.click('#continueToReviewBtn');
+  assert.equal(await page.locator('.field-card', {hasText: 'Depresión'}).locator('[data-gate-action]').count(), 0, 'lo rechazado queda sin valorar');
   await page.click('#continueToStratifyBtn');
   assert.match(await text(page, '.dashboard-grid'), /Prioridad 1/);
   // Modificación del clínico: sin justificación no se aplica; con justificación se aplica y se advierte
@@ -96,7 +100,7 @@ test('análisis asistido: nada puntúa hasta confirmar; un solo clic en «Analiz
   // Necesidades, intervenciones y seguimiento
   await page.click('#continueToFollowUpBtn');
   assert.match(await text(page, '.dashboard-section'), /Necesidades, intervenciones y seguimiento/);
-  assert.match(await text(page, '.dashboard-section'), /propuesta sin confirmar/, 'los pendientes distinguen las propuestas sin confirmar');
+  assert.match(await text(page, '.dashboard-section'), /Pendientes de valorar/, 'lo no confirmado queda como pendiente');
   assert.ok(await page.locator('[data-intervention-id]').count() >= 3);
   await page.selectOption('[data-intervention-id]:nth-of-type(1) >> nth=0', 'done');
   await page.selectOption('[data-intervention-id] >> nth=1', 'planned');
@@ -168,9 +172,11 @@ test('móvil 375 px: sin desbordamiento horizontal y propuestas visibles', skip,
   const {page, errors} = await open({width: 375, height: 740});
   await spanish(page);
   await page.click('#assistedRouteBtn');
-  await page.fill('#narrativeInput', NARRATIVE);
-  await page.click('#analyzeTextBtn');
-  await page.waitForSelector('[data-gate-action="confirm"]');
+  await page.fill('.cmo-xp__text', NARRATIVE);
+  await page.click('[data-xp="analyze"]');
+  await page.waitForSelector('[data-xp-row]');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth) <= 0, 'panel: desbordamiento');
+  await page.click('#continueToReviewBtn');
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   assert.ok(await overflow() <= 0, `revisión: desbordamiento ${await overflow()}px`);
   await page.click('#continueToStratifyBtn');

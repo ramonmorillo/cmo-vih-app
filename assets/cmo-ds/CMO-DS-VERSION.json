@@ -1,7 +1,9 @@
 {
   "name": "cmo-design-system",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "files": {
+    "cmo-extractor-panel.css": "f68b9ed01bb1153e44bbd96e79e5d93542f524aee1b8e761df89201993f9cad1",
+    "cmo-extractor-panel.js": "b8220d5fa59dbd7b32f32536c7ffdac16af147c1c228e3037bf48fde2ceead68",
     "cmo-tokens.css": "b9a4322792efa3a2a6ad473c7f5120dfcb1602e65054cc188413b9de2d43d629",
     "cmo-components.css": "fab917ed91e1cca21666362ac702acf9132d3e14a62223e7c9b112882defa61c",
     "cmo-flow.css": "46a57470efc88abe1930c13e7980972bcc01691c9c0f0e0caf2912382751b781",
@@ -9,6 +11,12 @@
     "cmo-report.js": "0964d22916bd829bf2e16f5724dffe721a45dc23d7a5486bfa2cc2439854cc4e",
     "cmo-pdf.js": "fdead652b347bbb4392e2c215cbe3fcf8d9e123374bc4af8a3cf1aa39942808d",
     "cmo-flow.js": "04aeabe142eaf2d70c33c07503e81ea49ea2e9462c724c6f7662fecece4d198a",
+    "cmo-extractor-lexicon.js": "027b2889b6abb5a42445dd47198675c81f76a3724650e0ac47b9c81b42c4f322",
+    "cmo-extractor-core.js": "79f613d1d6f211a56dcb8b251bdfebc85b1b001863a1cf362fe1bc2ec8d60ee2",
+    "cmo-extractor-drugs.js": "dfa31c263083834ebc2ed03e6ac3b615890a7a7de7666af3810d33bcd5150bbf",
+    "cmo-extractor-labs.js": "c1400a8aa66ff9314eafc5673b23d2e77bdb69fcbd25bc671c858f620af2f0fb",
+    "cmo-extractor-interview.js": "474fcd5c4d33f1996818669ac3ba362278e1321888d2e32d27a835c140ab8963",
+    "cmo-clinical-extractor.js": "57dad9714595d4beee531e58c182cf46ef5a678c8508a289c09b73bf22a0a21a",
     "cmo-mark.svg": "e72f40cf434fee0101c8da40825fd49908d7183afd19b241b2974e2946b3ac1c",
     "favicon.svg": "8f9fadf72c9bc22b6bafa1fb0d5a2c3bc82864c061de01f773012313790ed22f"
   }
