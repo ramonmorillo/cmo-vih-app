@@ -2,8 +2,8 @@
   "name": "cmo-design-system",
   "version": "0.4.0",
   "files": {
-    "cmo-extractor-panel.css": "692f8d0111348a8504196b14c981db4eae921cf460bfeecbb549b5ab41d61566",
-    "cmo-extractor-panel.js": "9c4abab3b474c8b0e49d62b2870cb3cdef4a3f4cb0c3256bca827c36ea895f76",
+    "cmo-extractor-panel.css": "f68b9ed01bb1153e44bbd96e79e5d93542f524aee1b8e761df89201993f9cad1",
+    "cmo-extractor-panel.js": "05417d8d5ed402b682c783f6cf81a50016e2efe7a8570858d04dd6798bea83a8",
     "cmo-tokens.css": "b9a4322792efa3a2a6ad473c7f5120dfcb1602e65054cc188413b9de2d43d629",
     "cmo-components.css": "fab917ed91e1cca21666362ac702acf9132d3e14a62223e7c9b112882defa61c",
     "cmo-flow.css": "46a57470efc88abe1930c13e7980972bcc01691c9c0f0e0caf2912382751b781",
