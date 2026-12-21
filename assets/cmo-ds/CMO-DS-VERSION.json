@@ -3,7 +3,7 @@
   "version": "0.4.0",
   "files": {
     "cmo-extractor-panel.css": "f68b9ed01bb1153e44bbd96e79e5d93542f524aee1b8e761df89201993f9cad1",
-    "cmo-extractor-panel.js": "05417d8d5ed402b682c783f6cf81a50016e2efe7a8570858d04dd6798bea83a8",
+    "cmo-extractor-panel.js": "b8220d5fa59dbd7b32f32536c7ffdac16af147c1c228e3037bf48fde2ceead68",
     "cmo-tokens.css": "b9a4322792efa3a2a6ad473c7f5120dfcb1602e65054cc188413b9de2d43d629",
     "cmo-components.css": "fab917ed91e1cca21666362ac702acf9132d3e14a62223e7c9b112882defa61c",
     "cmo-flow.css": "46a57470efc88abe1930c13e7980972bcc01691c9c0f0e0caf2912382751b781",
